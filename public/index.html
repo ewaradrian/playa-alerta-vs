@@ -79,12 +79,13 @@
 
     <!-- ═══════════════════════════════════════════════════════
          SECCIÓN 2c — TARJETA INFORMATIVA FLOTANTE (DESKTOP)
-         Muestra el lema institucional debajo del logo
+         Muestra el lema institucional y desaparece tras 5 segundos
          ═══════════════════════════════════════════════════════ -->
-    <div class="hidden sm:block absolute top-20 left-3 sm:left-4 z-20
+    <div id="infoBannerCiudad"
+         class="hidden sm:block absolute top-20 left-3 sm:left-4 z-20
                 bg-white/95 backdrop-blur-sm
                 rounded-2xl shadow-xl px-5 py-4 max-w-xs
-                border border-gray-100 transition-all">
+                border border-gray-100 transition-all duration-700">
         <h1 class="text-base font-extrabold text-[#003366] leading-tight">
             Tu ciudad, más segura
         </h1>

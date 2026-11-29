@@ -505,8 +505,31 @@ class UIController {
         this._registrarEventosModal();
         this._registrarEventosTabsTipo();
         this._registrarFiltrosMapa();
+        this._iniciarTemporizadorBannerInfo();
 
         console.log('[UIController] Eventos de interfaz y clicks de mapa registrados.');
+    }
+
+    /**
+     * _iniciarTemporizadorBannerInfo() [privado]
+     * Desvanece suavemente la tarjeta flotante informativa tras 5 segundos.
+     */
+    _iniciarTemporizadorBannerInfo() {
+        const banner = document.getElementById('infoBannerCiudad');
+        if (!banner) return;
+
+        setTimeout(() => {
+            banner.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            banner.style.opacity = '0';
+            banner.style.transform = 'translateY(-14px)';
+            banner.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                if (banner && banner.parentNode) {
+                    banner.remove();
+                }
+            }, 850);
+        }, 5000);
     }
 
     /**
