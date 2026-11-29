@@ -6,96 +6,68 @@
                 de la interfaz que no pueden ser cubiertos por
                 las clases utilitarias de Tailwind CSS.
    AUTOR: Equipo Playa Alerta
-   ÚLTIMA ACTUALIZACIÓN: 2026-11-02
+   ÚLTIMA ACTUALIZACIÓN: 2026-11-28
    ============================================================= */
 
 
 /* -------------------------------------------------------------
    SECCIÓN 1 — RESET Y BASE DEL DOCUMENTO
-   Garantiza que el mapa ocupe exactamente el 100% de la ventana
-   sin barras de scroll ni márgenes involuntarios.
    ------------------------------------------------------------- */
 
 html,
 body {
-    margin: 0;          /* Elimina el margen predeterminado del navegador */
-    padding: 0;         /* Elimina el relleno predeterminado del navegador */
-    height: 100%;       /* Ocupa el 100% de la altura de la ventana */
-    width: 100%;        /* Ocupa el 100% del ancho de la ventana */
-    overflow: hidden;   /* Oculta cualquier desbordamiento (evita scroll) */
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
 }
 
 
 /* -------------------------------------------------------------
    SECCIÓN 2 — CONTENEDOR DEL MAPA
-   El elemento <main id="map"> se fija a toda la pantalla y queda
-   como capa base sobre la que se superponen los demás paneles.
    ------------------------------------------------------------- */
 
 #map {
-    position: fixed;    /* Fija el mapa relativo a la ventana del navegador */
-    inset: 0;           /* Shorthand: top/right/bottom/left = 0 (cubre todo) */
-    z-index: 0;         /* Capa más baja; los paneles flotantes van encima */
+    position: fixed;
+    inset: 0;
+    z-index: 0;
 }
 
 
 /* -------------------------------------------------------------
    SECCIÓN 3 — PANEL DE REPORTE RÁPIDO
-   Panel flotante en la esquina inferior derecha que agrupa
-   los botones de reporte. Usa "glassmorphism" (fondo translúcido
-   con desenfoque) para no opacar el mapa subyacente.
    ------------------------------------------------------------- */
 
 #quickReportMenu {
-    /* Efecto glassmorphism: desenfoca lo que hay detrás del panel */
     backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px); /* Prefijo para compatibilidad con Safari */
-
-    /* Fondo blanco semitransparente que permite ver el mapa */
+    -webkit-backdrop-filter: blur(6px);
     background: rgba(255, 255, 255, 0.88);
 }
 
 
 /* -------------------------------------------------------------
    SECCIÓN 4 — BOTONES CIRCULARES DE REPORTE
-   Estilo base compartido por todos los botones del menú rápido
-   (Tráfico, Incidencias, etc.). Cada botón hereda estas reglas
-   y añade su propio color de fondo mediante clases de Tailwind.
    ------------------------------------------------------------- */
 
 .report-btn {
-    /* Dimensiones fijas — mantienen la forma circular */
     width: 64px;
     height: 64px;
-
-    /* Convierte el elemento en un círculo perfecto */
     border-radius: 50%;
-
-    /* Elimina el borde nativo de los botones HTML */
     border: none;
-
-    /* Indica al usuario que el elemento es interaccionable */
     cursor: pointer;
-
-    /* Convierte el botón en contenedor flex para centrar el ícono SVG */
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* Animación suave al hacer hover o click */
     transition: transform 0.15s ease, box-shadow 0.15s ease;
-
-    /* Sombra base que da sensación de elevación (material design) */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* Estado hover: el botón se agranda ligeramente y refuerza la sombra */
 .report-btn:hover {
     transform: scale(1.1);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-/* Estado active (click): el botón se "hunde" para dar feedback táctil */
 .report-btn:active {
     transform: scale(0.96);
 }
@@ -103,24 +75,19 @@ body {
 
 /* -------------------------------------------------------------
    SECCIÓN 5 — MODAL DE REGISTRO DE REPORTE
-   Animación de entrada/salida del modal. La clase .modal-visible
-   se añade/quita dinámicamente desde UIController.
    ------------------------------------------------------------- */
 
-/* Estado inicial: invisible y desplazado ligeramente hacia abajo */
 #reportModal > div:last-child {
     opacity: 0;
     transform: translateY(24px) scale(0.97);
     transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
-/* Estado visible: opaco y en su posición correcta */
 #reportModal.modal-visible > div:last-child {
     opacity: 1;
     transform: translateY(0) scale(1);
 }
 
-/* Overlay: también con transición suave */
 #modalOverlay {
     opacity: 0;
     transition: opacity 0.22s ease;
@@ -133,20 +100,15 @@ body {
 
 /* -------------------------------------------------------------
    SECCIÓN 6 — CONTROL DE ZOOM DE LEAFLET
-   Reposiciona el widget nativo de zoom de Leaflet hacia arriba
-   para que no quede oculto detrás del panel de reporte rápido.
    ------------------------------------------------------------- */
 
 .leaflet-bottom.leaflet-right {
-    /* Sube el control de zoom 160 px desde el borde inferior */
-    bottom: 160px !important; /* !important necesario para sobrescribir los estilos de Leaflet */
+    bottom: 160px !important;
 }
 
 
 /* -------------------------------------------------------------
    SECCIÓN 7 — MARCADOR DE PUNTO DE MAPA (MAP POINT)
-   Efecto de radar pulsante sobre el punto exacto seleccionado
-   al hacer click en el mapa.
    ------------------------------------------------------------- */
 
 .map-point-icon {
@@ -220,7 +182,6 @@ body {
 
 /* -------------------------------------------------------------
    SECCIÓN 8 — BOTONES DE STATUS (Y / N)
-   Botones de selección de estado activo (Y = Sí, N = No)
    ------------------------------------------------------------- */
 
 .status-toggle-btn {
@@ -244,7 +205,6 @@ body {
     background-color: #e5e7eb;
 }
 
-/* Estado activo botón "Y" */
 .status-toggle-btn.active-y {
     background-color: #16a34a !important;
     border-color: #15803d !important;
@@ -253,7 +213,6 @@ body {
     transform: scale(1.05);
 }
 
-/* Estado activo botón "N" */
 .status-toggle-btn.active-n {
     background-color: #dc2626 !important;
     border-color: #b91c1c !important;
@@ -264,24 +223,20 @@ body {
 
 
 /* -------------------------------------------------------------
-   SECCIÓN 9 — MODAL DE PERFIL DE USUARIO
-   Animaciones de apertura/cierre y scrollbars personalizados
+   SECCIÓN 9 — MODAL DE PERFIL / ADMINISTRADOR
    ------------------------------------------------------------- */
 
-/* Estado inicial: invisible y desplazado */
 #userProfileModal > div:last-child {
     opacity: 0;
     transform: translateY(24px) scale(0.97);
     transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
-/* Estado visible: opaco y centrado */
 #userProfileModal.modal-visible > div:last-child {
     opacity: 1;
     transform: translateY(0) scale(1);
 }
 
-/* Overlay suave */
 #perfilOverlay {
     opacity: 0;
     transition: opacity 0.22s ease;
@@ -291,7 +246,7 @@ body {
     opacity: 1;
 }
 
-/* Scrollbar sutil para el historial de reportes y tabla admin */
+/* Scrollbar sutil para la tabla admin */
 #historialReportesLista::-webkit-scrollbar,
 #viewAdminPanel .overflow-y-auto::-webkit-scrollbar {
     width: 6px;
@@ -317,20 +272,91 @@ body {
 
 
 /* -------------------------------------------------------------
-   SECCIÓN 10 — ADAPTACIONES MÓVILES (RESPONSIVE)
-   Siguiendo la referencia de visualización en smartphones
+   SECCIÓN 10 — BARRA DE FILTROS DEL MAPA
+   Botones "Todos / Incidencias / Tráfico" centrados arriba.
+   ------------------------------------------------------------- */
+
+.filtro-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    border: 1.5px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.88);
+    color: #374151;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    outline: none;
+    letter-spacing: 0.01em;
+}
+
+.filtro-btn:hover {
+    background: rgba(255,255,255,0.98);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    transform: translateY(-1px);
+}
+
+.filtro-btn:active {
+    transform: scale(0.96);
+}
+
+.filtro-btn-active {
+    background: #003366 !important;
+    color: #ffffff !important;
+    border-color: #003366 !important;
+    box-shadow: 0 4px 14px rgba(0,51,102,0.35) !important;
+}
+
+
+/* -------------------------------------------------------------
+   SECCIÓN 11 — TARJETAS DE REPORTES (ADMIN PANEL MÓVIL)
+   ------------------------------------------------------------- */
+
+.admin-report-card {
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    transition: box-shadow 0.15s ease;
+}
+
+.admin-report-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+}
+
+.admin-cards-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+.admin-cards-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.admin-cards-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 999px;
+}
+
+
+/* -------------------------------------------------------------
+   SECCIÓN 12 — ADAPTACIONES MÓVILES (RESPONSIVE)
    ------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-    /* En dispositivos móviles, reubica el control de zoom hacia arriba
-       para que el menú de reporte rápido inferior tenga espacio limpio */
+    /* En móvil, el control de zoom sube para no tapar el menú rápido */
     .leaflet-bottom.leaflet-right {
         bottom: auto !important;
         top: 76px !important;
         right: 14px !important;
     }
 
-    /* Botones de reporte rápido con escala optimizada para pantallas táctiles */
     .report-btn {
         width: 58px;
         height: 58px;
@@ -340,6 +366,72 @@ body {
         width: 26px;
         height: 26px;
     }
+
+    .filtro-btn {
+        height: 32px;
+        padding: 0 11px;
+        font-size: 12px;
+    }
+
+    /* En móvil, el panel admin ocupa casi toda la pantalla */
+    #adminCardContainer {
+        max-width: calc(100vw - 24px) !important;
+        border-radius: 24px;
+    }
+
+    /* Las tarjetas ocupan todo el ancho disponible en el panel */
+    #adminReportesCards .admin-report-card {
+        margin-left: 0;
+        margin-right: 0;
+    }
 }
 
+
+/* -------------------------------------------------------------
+   SECCIÓN 13 — MARCADORES TIPO CHIP / BADGE EN EL MAPA
+   Diseño de pills flotantes según la referencia visual
+   ------------------------------------------------------------- */
+
+.report-chip-marker-wrapper {
+    background: transparent !important;
+    border: none !important;
+}
+
+.report-chip-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border-radius: 9999px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+    transform: translate(-50%, -50%);
+    user-select: none;
+}
+
+.report-chip-marker:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.25);
+}
+
+.report-chip-incidencia {
+    border: 2px solid #dc2626;
+    color: #b91c1c;
+}
+
+.report-chip-trafico {
+    border: 2px solid #d97706;
+    color: #b45309;
+}
+
+.report-chip-resuelto {
+    border: 2px solid #16a34a;
+    color: #15803d;
+}
 

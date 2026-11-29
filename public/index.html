@@ -77,25 +77,73 @@
         </span>
     </div>
 
+    <!-- ═══════════════════════════════════════════════════════
+         SECCIÓN 2c — TARJETA INFORMATIVA FLOTANTE (DESKTOP)
+         Muestra el lema institucional debajo del logo
+         ═══════════════════════════════════════════════════════ -->
+    <div class="hidden sm:block absolute top-20 left-3 sm:left-4 z-20
+                bg-white/95 backdrop-blur-sm
+                rounded-2xl shadow-xl px-5 py-4 max-w-xs
+                border border-gray-100 transition-all">
+        <h1 class="text-base font-extrabold text-[#003366] leading-tight">
+            Tu ciudad, más segura
+        </h1>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+            Consulta y comparte reportes viales en Playa del Carmen.
+        </p>
+    </div>
+
 
     <!-- ═══════════════════════════════════════════════════════
-         SECCIÓN 3 — BOTÓN DE PERFIL DE USUARIO
+         SECCIÓN 2b — BARRA DE FILTROS SUPERIOR
+         Centrada en la parte superior del mapa.
+         Permite filtrar marcadores: Todos / Incidencias / Tráfico
+         + Botón de Acceso Admin en la derecha.
+         ═══════════════════════════════════════════════════════ -->
+    <div id="filtroBar"
+         class="absolute top-3 left-1/2 -translate-x-1/2 z-20
+                flex items-center gap-1.5 sm:gap-2"
+         role="group"
+         aria-label="Filtros de reportes">
+
+        <button id="filtroBtnTodos"
+                data-filtro="todos"
+                class="filtro-btn filtro-btn-active"
+                aria-pressed="true">
+            Todos
+        </button>
+        <button id="filtroBtnIncidencias"
+                data-filtro="incidencia"
+                class="filtro-btn"
+                aria-pressed="false">
+            Incidencias
+        </button>
+        <button id="filtroBtnTrafico"
+                data-filtro="trafico"
+                class="filtro-btn"
+                aria-pressed="false">
+            Tráfico
+        </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         SECCIÓN 3 — BOTÓN DE ACCESO ADMIN / PERFIL DE USUARIO
          Esquina superior derecha, flotando sobre el mapa.
          Al hacer click, UIController abrirá el panel de perfil.
          ═══════════════════════════════════════════════════════ -->
-    <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20">
+    <div class="absolute top-3 right-3 sm:top-3 sm:right-4 z-20">
 
         <!-- id="btnUsuario" → UIController lo busca por este ID -->
         <button id="btnUsuario"
-                class="w-11 h-11 sm:w-14 sm:h-14 rounded-full
+                class="px-3 sm:px-5 h-10 sm:h-11 rounded-full
                        bg-[#003366] hover:bg-[#002244]
-                       flex items-center justify-center
+                       flex items-center gap-2
                        shadow-lg active:scale-95 transition-all
-                       focus:outline-none ring-2 ring-white/50"
-                aria-label="Abrir perfil de usuario">
+                       focus:outline-none text-white font-bold text-sm tracking-wide"
+                aria-label="Acceso administrador">
 
-            <!-- Ícono SVG de silueta de persona -->
-            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white"
+            <!-- Ícono SVG de persona -->
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white flex-shrink-0"
                  fill="currentColor"
                  viewBox="0 0 24 24"
                  aria-hidden="true">
@@ -103,6 +151,8 @@
                          7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2
                          0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
             </svg>
+            <span class="hidden sm:inline">Acceso Admin</span>
+            <span class="sm:hidden text-xs">Admin</span>
         </button>
     </div>
 
@@ -397,7 +447,7 @@
 
         <!-- Tarjeta dinámica del Administrador -->
         <div id="adminCardContainer"
-             class="relative w-full max-w-md mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 transition-all duration-300">
+             class="relative w-full max-w-sm sm:max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 transition-all duration-300">
 
             <!-- ════════════════════════════════════════════════
                  VISTA 1: LOGIN DE ADMINISTRADOR (Contraseña)
@@ -471,114 +521,101 @@
             </div>
 
             <!-- ════════════════════════════════════════════════
-                 VISTA 2: PANEL DE CONTROL Y TABLA DE REPORTES
+                 VISTA 2: PANEL DE CONTROL Y REPORTES (MÓVIL / ESCRITORIO)
                  ════════════════════════════════════════════════ -->
-            <div id="viewAdminPanel" class="hidden flex flex-col max-h-[90vh]">
+            <div id="viewAdminPanel" class="hidden flex flex-col max-h-[92vh]">
 
-                <!-- Cabecera del Panel Admin -->
-                <div class="px-5 sm:px-6 pt-5 pb-3.5 flex items-center justify-between border-b border-gray-100 flex-shrink-0">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#003366] text-white flex items-center justify-center shadow-md flex-shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-lg font-black text-gray-800 leading-tight">
-                                    Panel de Administración
-                                </h2>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800">
-                                    VIALIDADES
-                                </span>
-                            </div>
-                            <p class="text-xs text-gray-500">Gestión y depuración de reportes ciudadanos</p>
-                        </div>
+                <!-- Cabecera Superior estilo referencia -->
+                <div class="px-5 pt-4 pb-2 flex items-center justify-between border-b border-gray-100 flex-shrink-0">
+                    <div class="flex items-center gap-2 bg-white rounded-2xl border border-gray-200 px-3 py-1.5 shadow-sm">
+                        <img src="logo.png" alt="Playa Alerta" class="h-6 w-6 rounded-full object-cover">
+                        <span class="text-[#E59837] font-black text-xs tracking-wider uppercase leading-none">
+                            Playa<br>Alerta
+                        </span>
                     </div>
 
-                    <div class="flex items-center gap-1.5 sm:gap-2">
-                        <!-- Botón Recargar -->
+                    <div class="flex items-center gap-3">
+                        <span class="font-extrabold text-sm text-[#003366] tracking-wider uppercase">ADMIN</span>
+                        <!-- Botón Recargar sutil -->
                         <button id="btnAdminRecargar"
                                 type="button"
-                                class="p-2 rounded-xl text-gray-600 hover:text-[#003366] hover:bg-gray-100 transition-colors"
-                                title="Actualizar lista de reportes">
+                                class="p-1 text-gray-400 hover:text-[#003366] transition-colors"
+                                title="Actualizar lista">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                             </svg>
                         </button>
-                        <!-- Botón Cerrar Sesión -->
+                        <!-- Botón Salir -->
                         <button id="btnAdminLogout"
                                 type="button"
-                                class="px-2.5 py-1 text-xs font-bold text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                class="text-xs font-bold text-gray-400 hover:text-red-600 transition-colors"
                                 title="Cerrar sesión de administrador">
                             Salir
                         </button>
-                        <!-- Botón Cerrar Modal -->
-                        <button id="btnCerrarAdminPanel"
-                                type="button"
-                                class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors focus:outline-none"
-                                aria-label="Cerrar panel">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
                     </div>
                 </div>
 
-                <!-- Barra de control y conteos -->
-                <div class="px-5 sm:px-6 py-2.5 bg-gray-50/90 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2.5 flex-shrink-0">
-                    <!-- Buscador en vivo -->
-                    <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <!-- Sub-cabecera con "← Volver al mapa", títulos y buscador -->
+                <div class="px-5 pt-3 pb-2 flex-shrink-0">
+                    <!-- Enlace Volver al mapa -->
+                    <button id="btnVolverAlMapa"
+                            type="button"
+                            class="text-xs font-bold text-[#003366] hover:underline flex items-center gap-1 mb-2">
+                        ← Volver al mapa
+                    </button>
+
+                    <h2 class="text-2xl font-black text-[#003366] tracking-tight leading-tight">
+                        Panel de<br>Administración
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Gestiona los reportes ciudadanos.
+                    </p>
+
+                    <!-- Buscador -->
+                    <div class="relative w-full mt-3">
                         <input id="inputAdminBuscar"
                                type="text"
-                               placeholder="Buscar por título, texto o #ID…"
-                               class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#003366]">
-                        <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
+                               placeholder="Buscar por título o ID"
+                               class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#003366]">
                     </div>
 
-                    <!-- Resumen de conteos -->
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-gray-600">
-                        <span class="px-2 py-0.5 rounded-lg bg-white border border-gray-200 shadow-sm" id="adminConteoTotal">
-                            0 reportes
-                        </span>
-                        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200" id="adminConteoActivos">
-                            0 activos
-                        </span>
-                        <span class="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-600 border border-gray-200" id="adminConteoResueltos">
-                            0 resueltos
-                        </span>
+                    <!-- Conteos en texto fluido según referencia -->
+                    <p id="adminConteoTexto" class="text-xs font-bold text-[#003366] mt-2.5">
+                        0 reportes · 0 activos · 0 resueltos
+                    </p>
+                </div>
+
+                <!-- Lista de tarjetas de reportes con scroll -->
+                <div class="flex-1 overflow-y-auto px-5 py-2 space-y-3 admin-cards-scroll">
+                    <div id="adminReportesCards" class="space-y-3">
+                        <!-- Inyectado dinámicamente con JS -->
                     </div>
                 </div>
 
-                <!-- Contenedor con scroll para la Tabla -->
-                <div class="flex-1 overflow-x-auto overflow-y-auto px-4 sm:px-6 py-3 max-h-[58vh]">
-                    <table class="w-full text-left text-xs border-collapse min-w-[660px]">
-                        <thead class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 text-gray-500 uppercase tracking-wider text-[10px] font-black z-10">
-                            <tr>
-                                <th class="py-2 px-2.5 w-14"># ID</th>
-                                <th class="py-2 px-2.5 w-24">Tipo</th>
-                                <th class="py-2 px-2.5">Título y Descripción</th>
-                                <th class="py-2 px-2.5 w-28">Ubicación</th>
-                                <th class="py-2 px-2.5 w-24 text-center">Estado</th>
-                                <th class="py-2 px-2.5 w-24 text-right">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminReportesTbody" class="divide-y divide-gray-100">
-                            <!-- Inyectado dinámicamente con JS -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Footer del Panel -->
-                <div class="px-5 sm:px-6 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500 flex-shrink-0">
-                    <span class="font-medium">Playa Alerta • Administración Oficial</span>
-                    <button id="btnCerrarAdminSecundario"
-                            type="button"
-                            class="px-3 py-1 rounded-lg bg-gray-200 hover:bg-gray-300 font-bold text-gray-700 transition-colors">
-                        Cerrar Panel
-                    </button>
+                <!-- Footer del Panel con paginación según referencia -->
+                <div class="px-5 py-3 border-t border-gray-100 flex-shrink-0 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span id="adminPaginacionInfo" class="text-xs text-gray-500 font-medium">
+                            1–3 de 0 reportes
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button id="btnAdminPaginaAnterior"
+                                    type="button"
+                                    class="px-3.5 py-1.5 rounded-xl border border-[#003366] text-[#003366] font-bold text-xs bg-white hover:bg-blue-50 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                                    disabled>
+                                ← Anterior
+                            </button>
+                            <button id="btnAdminPaginaSiguiente"
+                                    type="button"
+                                    class="px-4 py-1.5 rounded-xl border border-[#003366] text-[#003366] font-bold text-xs bg-white hover:bg-blue-50 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                                    disabled>
+                                Siguiente →
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-gray-400 text-center pt-0.5">
+                        Playa Alerta · Administración
+                    </div>
                 </div>
 
             </div><!-- /viewAdminPanel -->

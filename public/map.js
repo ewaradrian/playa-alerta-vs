@@ -164,21 +164,39 @@ class MapController {
         if (isNaN(lat) || isNaN(lng)) return;
 
         const esTrafico = (reporte.tipo === 'trafico' || reporte.categoria === 'Tráfico');
-        const colorBg   = esTrafico ? '#F59E0B' : '#EF4444'; /* amber-500 | red-500 */
-        const iconoSvg  = esTrafico
-            ? '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7v10c0 2.76 2.24 5 5 5s5-2.24 5-5V7c0-2.76-2.24-5-5-5zm0 14.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11.5 12 11.5zm0-5c-.83 0-1.5-.67-1.5-1.5S11.17 4 12 4s1.5.67 1.5 1.5S12.83 6.5 12 6.5z"/></svg>'
-            : '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
-
-        const customIcon = L.divIcon({
-            className: 'report-confirmed-icon',
-            html: `<div style="background-color:${colorBg}; width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white;">${iconoSvg}</div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
-        });
 
         /* Estado reactivo del reporte */
         const estadoActual = {
             valor: (reporte.estado === 'resuelto' || reporte.estado === 'N') ? 'resuelto' : 'activo'
+        };
+
+        /**
+         * crearChipIcon()
+         * Genera el marcador interactivo en forma de pill badge flotante
+         * con icono y etiqueta según la categoría y estado (referencia visual).
+         */
+        const crearChipIcon = (esTraf, esResuelto) => {
+            let claseTipo, iconHtml, labelHtml;
+            if (esResuelto) {
+                claseTipo = 'report-chip-resuelto';
+                iconHtml = '<svg style="width:13px;height:13px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                labelHtml = '✓ Resuelto';
+            } else if (esTraf) {
+                claseTipo = 'report-chip-trafico';
+                iconHtml = '<svg style="width:13px;height:13px;" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7v10c0 2.76 2.24 5 5 5s5-2.24 5-5V7c0-2.76-2.24-5-5-5zm0 14.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11.5 12 11.5zm0-5c-.83 0-1.5-.67-1.5-1.5S11.17 4 12 4s1.5.67 1.5 1.5S12.83 6.5 12 6.5z"/></svg>';
+                labelHtml = 'Tráfico · Activo';
+            } else {
+                claseTipo = 'report-chip-incidencia';
+                iconHtml = '<svg style="width:12px;height:12px;" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+                labelHtml = '▲ Incidencia · Activo';
+            }
+
+            return L.divIcon({
+                className: 'report-chip-marker-wrapper',
+                html: `<div class="report-chip-marker ${claseTipo}"><span>${iconHtml}</span><span>${labelHtml}</span></div>`,
+                iconSize: [0, 0],
+                iconAnchor: [0, 0]
+            });
         };
 
         let marker = null;
@@ -264,9 +282,10 @@ class MapController {
                     estadoActual.valor = nuevoEstado;
                     reporte.estado     = nuevoEstado;
 
-                    /* Ajusta opacidad del marcador: semi-transparente si está resuelto */
+                    /* Actualiza el chip y la opacidad del marcador */
                     if (marker) {
-                        marker.setOpacity(nuevoEstado === 'resuelto' ? 0.6 : 1.0);
+                        marker.setIcon(crearChipIcon(esTrafico, nuevoEstado === 'resuelto'));
+                        marker.setOpacity(nuevoEstado === 'resuelto' ? 0.75 : 1.0);
                     }
 
                     /* Actualiza el contenido del popup en caliente */
@@ -297,9 +316,16 @@ class MapController {
             .setContent(crearContenedorPopup());
 
         marker = L.marker([lat, lng], {
-            icon: customIcon,
-            opacity: (estadoActual.valor === 'resuelto') ? 0.6 : 1.0
+            icon: crearChipIcon(esTrafico, estadoActual.valor === 'resuelto'),
+            opacity: (estadoActual.valor === 'resuelto') ? 0.75 : 1.0
         }).bindPopup(popup);
+
+        /* Guarda metadatos y métodos útiles en el marcador */
+        marker._reporteData = reporte;
+        marker._actualizarIcono = (nuevoEstado) => {
+            marker.setIcon(crearChipIcon(esTrafico, nuevoEstado === 'resuelto'));
+            marker.setOpacity(nuevoEstado === 'resuelto' ? 0.75 : 1.0);
+        };
 
         this.capaReportes.addLayer(marker);
 
@@ -341,6 +367,9 @@ class MapController {
             if (data.ok && Array.isArray(data.reportes)) {
                 data.reportes.forEach((r) => this.agregarMarcadorConfirmado(r));
                 console.log(`[MapController] ${data.reportes.length} reportes cargados en el mapa.`);
+                if (typeof this.onReportesCargados === 'function') {
+                    this.onReportesCargados();
+                }
             }
         } catch (error) {
             console.warn('[MapController] No se pudieron cargar los reportes previos:', error.message);
@@ -397,21 +426,33 @@ class UIController {
         this.adminLoginError          = document.getElementById('adminLoginError');
         this.btnAdminRecargar         = document.getElementById('btnAdminRecargar');
         this.btnAdminLogout           = document.getElementById('btnAdminLogout');
-        this.adminReportesTbody       = document.getElementById('adminReportesTbody');
+        this.adminReportesCards       = document.getElementById('adminReportesCards');
         this.inputAdminBuscar         = document.getElementById('inputAdminBuscar');
-        this.adminConteoTotal         = document.getElementById('adminConteoTotal');
-        this.adminConteoActivos       = document.getElementById('adminConteoActivos');
-        this.adminConteoResueltos     = document.getElementById('adminConteoResueltos');
+        this.adminConteoTexto         = document.getElementById('adminConteoTexto');
+        this.adminPaginacionInfo      = document.getElementById('adminPaginacionInfo');
+        this.btnAdminPaginaAnterior   = document.getElementById('btnAdminPaginaAnterior');
+        this.btnAdminPaginaSiguiente  = document.getElementById('btnAdminPaginaSiguiente');
 
         /* Botones de cierre del modal admin */
         this.btnCerrarPerfil          = document.getElementById('btnCerrarPerfil');
         this.btnCerrarAdminPanel      = document.getElementById('btnCerrarAdminPanel');
-        this.btnCerrarAdminSecundario = document.getElementById('btnCerrarAdminSecundario');
+        this.btnVolverAlMapa          = document.getElementById('btnVolverAlMapa');
         this.btnCancelarLogin         = document.getElementById('btnCancelarLogin');
+
+        /* Filtros de mapa */
+        this.filtroBtnTodos       = document.getElementById('filtroBtnTodos');
+        this.filtroBtnIncidencias = document.getElementById('filtroBtnIncidencias');
+        this.filtroBtnTrafico     = document.getElementById('filtroBtnTrafico');
+        this._filtroActual        = 'todos'; /* todos | incidencia | trafico */
 
         /* Estado de autenticación del administrador */
         this._esAdmin                 = sessionStorage.getItem('playa_alerta_admin') === 'true';
         this._listaReportesAdmin      = [];
+        this._reportesFiltradosAdmin  = [];
+
+        /* Paginación del panel admin (3 por página según referencia móvil) */
+        this._paginaAdmin             = 1;
+        this._reportesPorPagina       = 3;
 
         /* Campos del formulario */
         this.reportForm         = document.getElementById('reportForm');
@@ -463,8 +504,80 @@ class UIController {
         this._registrarEventoClickMapa();
         this._registrarEventosModal();
         this._registrarEventosTabsTipo();
+        this._registrarFiltrosMapa();
 
         console.log('[UIController] Eventos de interfaz y clicks de mapa registrados.');
+    }
+
+    /**
+     * _registrarFiltrosMapa() [privado]
+     * Lógica para los botones de filtro Todos / Incidencias / Tráfico.
+     */
+    _registrarFiltrosMapa() {
+        const botones = [
+            { el: document.getElementById('filtroBtnTodos'),       valor: 'todos'     },
+            { el: document.getElementById('filtroBtnIncidencias'), valor: 'incidencia' },
+            { el: document.getElementById('filtroBtnTrafico'),     valor: 'trafico'   }
+        ];
+
+        botones.forEach(({ el, valor }) => {
+            if (!el) return;
+            el.addEventListener('click', () => {
+                this._filtroActual = valor;
+
+                /* Actualiza clases de los botones */
+                botones.forEach(({ el: b }) => {
+                    if (!b) return;
+                    b.classList.remove('filtro-btn-active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                el.classList.add('filtro-btn-active');
+                el.setAttribute('aria-pressed', 'true');
+
+                /* Aplica filtro en el mapa */
+                this._aplicarFiltroMarcadores(valor);
+                console.log(`[UIController] Filtro de mapa: ${valor}`);
+            });
+        });
+    }
+
+    /**
+     * _aplicarFiltroMarcadores(filtro) [privado]
+     * Muestra u oculta los marcadores Leaflet según el tipo seleccionado.
+     * @param {'todos'|'incidencia'|'trafico'} filtro
+     */
+    _aplicarFiltroMarcadores(filtro) {
+        if (!this.mapController || !this.mapController.marcadoresPorId) return;
+
+        this.mapController.marcadoresPorId.forEach((marker, id) => {
+            /* El reporte está almacenado en el marcador como _reporteData */
+            const reporte = marker._reporteData;
+            if (!reporte) {
+                /* Sin metadatos, siempre visible */
+                marker.setOpacity(1.0);
+                return;
+            }
+
+            const esTrafico = (reporte.tipo === 'trafico' || reporte.categoria === 'Tráfico');
+
+            let visible = true;
+            if (filtro === 'incidencia') visible = !esTrafico;
+            else if (filtro === 'trafico') visible = esTrafico;
+
+            /* En lugar de remove/add (que destruye el marcador), usamos opacidad y eventos del puntero */
+            if (visible) {
+                const opacidad = (reporte.estado === 'resuelto' || reporte.estado === 'N') ? 0.6 : 1.0;
+                marker.setOpacity(opacidad);
+                if (marker.getElement()) {
+                    marker.getElement().style.pointerEvents = '';
+                }
+            } else {
+                marker.setOpacity(0);
+                if (marker.getElement()) {
+                    marker.getElement().style.pointerEvents = 'none';
+                }
+            }
+        });
     }
 
     /**
@@ -538,11 +651,32 @@ class UIController {
             });
         }
 
+        /* Botón de paginación: Anterior */
+        if (this.btnAdminPaginaAnterior) {
+            this.btnAdminPaginaAnterior.addEventListener('click', () => {
+                if (this._paginaAdmin > 1) {
+                    this._paginaAdmin--;
+                    this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
+                }
+            });
+        }
+
+        /* Botón de paginación: Siguiente */
+        if (this.btnAdminPaginaSiguiente) {
+            this.btnAdminPaginaSiguiente.addEventListener('click', () => {
+                const totalPaginas = Math.ceil((this._reportesFiltradosAdmin || []).length / this._reportesPorPagina);
+                if (this._paginaAdmin < totalPaginas) {
+                    this._paginaAdmin++;
+                    this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
+                }
+            });
+        }
+
         /* Botones para cerrar el modal administrativo */
         const botonesCerrar = [
             this.btnCerrarPerfil,
             this.btnCerrarAdminPanel,
-            this.btnCerrarAdminSecundario,
+            this.btnVolverAlMapa,
             this.btnCancelarLogin,
             this.perfilOverlay
         ];
@@ -671,21 +805,20 @@ class UIController {
      * Consulta GET /api/reportes para poblar la tabla con todos los registros.
      */
     async _cargarTablaAdmin() {
-        if (!this.adminReportesTbody) return;
+        const contenedorCards = document.getElementById('adminReportesCards');
+        const contenedorTabla = this.adminReportesTbody;
 
-        this.adminReportesTbody.innerHTML = `
-            <tr>
-                <td colspan="6" class="py-12 text-center text-gray-400">
-                    <div class="flex flex-col items-center justify-center gap-2">
-                        <svg class="w-6 h-6 animate-spin text-[#003366]" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                        </svg>
-                        <span class="text-xs font-semibold text-gray-500">Consultando reportes en la base de datos...</span>
-                    </div>
-                </td>
-            </tr>
+        const spinnerHtml = `
+            <div class="flex flex-col items-center justify-center gap-2 py-12 text-gray-400">
+                <svg class="w-6 h-6 animate-spin text-[#003366]" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+                <span class="text-xs font-semibold text-gray-500">Consultando reportes...</span>
+            </div>
         `;
+
+        if (contenedorCards) contenedorCards.innerHTML = spinnerHtml;
 
         try {
             const res = await fetch('/api/reportes');
@@ -696,37 +829,30 @@ class UIController {
             }
 
             this._listaReportesAdmin = data.reportes;
+            this._reportesFiltradosAdmin = [...data.reportes];
+            this._paginaAdmin = 1;
             this._actualizarConteosAdmin(this._listaReportesAdmin);
-            this._renderizarTablaAdmin(this._listaReportesAdmin);
+            this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
 
         } catch (error) {
             console.error('[UIController] Error al cargar reportes:', error);
-            this.adminReportesTbody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="py-8 text-center text-red-500 text-xs font-bold">
-                        Error al cargar reportes: ${error.message}
-                    </td>
-                </tr>
-            `;
+            const errorHtml = `<div class="py-8 text-center text-red-500 text-xs font-bold">Error al cargar reportes: ${error.message}</div>`;
+            if (contenedorCards) contenedorCards.innerHTML = errorHtml;
         }
     }
 
     /**
      * _actualizarConteosAdmin(reportes) [privado]
+     * Muestra la línea de conteos según la referencia móvil: "X reportes · Y activos · Z resueltos"
      */
     _actualizarConteosAdmin(reportes) {
-        const total = reportes.length;
-        const activos = reportes.filter(r => r.estado === 'activo' || r.estado === 'Y').length;
+        const lista = reportes || [];
+        const total = lista.length;
+        const activos = lista.filter(r => r.estado === 'activo' || r.estado === 'Y').length;
         const resueltos = total - activos;
 
-        if (this.adminConteoTotal) {
-            this.adminConteoTotal.textContent = `${total} ${total === 1 ? 'reporte' : 'reportes'}`;
-        }
-        if (this.adminConteoActivos) {
-            this.adminConteoActivos.textContent = `${activos} activos`;
-        }
-        if (this.adminConteoResueltos) {
-            this.adminConteoResueltos.textContent = `${resueltos} resueltos`;
+        if (this.adminConteoTexto) {
+            this.adminConteoTexto.textContent = `${total} reportes · ${activos} activos · ${resueltos} resueltos`;
         }
     }
 
@@ -734,206 +860,215 @@ class UIController {
      * _filtrarReportesAdmin(query) [privado]
      */
     _filtrarReportesAdmin(query) {
+        this._paginaAdmin = 1;
         if (!query) {
-            this._renderizarTablaAdmin(this._listaReportesAdmin);
-            return;
+            this._reportesFiltradosAdmin = [...this._listaReportesAdmin];
+        } else {
+            this._reportesFiltradosAdmin = this._listaReportesAdmin.filter((rep) => {
+                const id = String(rep.id_anonimo || '');
+                const tit = String(rep.titulo || '').toLowerCase();
+                const desc = String(rep.descripcion || '').toLowerCase();
+                const cat = String(rep.categoria || '').toLowerCase();
+                const est = String(rep.estado || '').toLowerCase();
+
+                return id.includes(query) ||
+                       tit.includes(query) ||
+                       desc.includes(query) ||
+                       cat.includes(query) ||
+                       est.includes(query);
+            });
         }
 
-        const filtrados = this._listaReportesAdmin.filter((rep) => {
-            const id = String(rep.id_anonimo || '');
-            const tit = String(rep.titulo || '').toLowerCase();
-            const desc = String(rep.descripcion || '').toLowerCase();
-            const cat = String(rep.categoria || '').toLowerCase();
-            const est = String(rep.estado || '').toLowerCase();
-
-            return id.includes(query) ||
-                   tit.includes(query) ||
-                   desc.includes(query) ||
-                   cat.includes(query) ||
-                   est.includes(query);
-        });
-
-        this._renderizarTablaAdmin(filtrados);
+        this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
     }
 
     /**
-     * _renderizarTablaAdmin(reportes) [privado]
-     * Construye cada fila de la tabla con datos, botones de cambio de estado y eliminación.
+     * _renderizarTarjetasAdmin(reportes) [privado]
+     * Renderiza las tarjetas del panel de reportes con el diseño exacto de la referencia móvil:
+     * #ID · Tipo (naranja/rojo), ● Estado (verde/gris), Título, Ubicación y botones [Ver mapa] / [Eliminar]
      */
-    _renderizarTablaAdmin(reportes) {
-        if (!this.adminReportesTbody) return;
+    _renderizarTarjetasAdmin(reportes) {
+        const contenedor = document.getElementById('adminReportesCards');
+        if (!contenedor) return;
 
-        if (!reportes || reportes.length === 0) {
-            this.adminReportesTbody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="py-12 text-center text-gray-400">
-                        <div class="flex flex-col items-center justify-center gap-2">
-                            <svg class="w-8 h-8 opacity-40 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                            <span class="text-xs font-bold text-gray-600">No se encontraron reportes</span>
-                            <span class="text-[11px] text-gray-400">Aún no hay reportes registrados o ninguno coincide con la búsqueda.</span>
-                        </div>
-                    </td>
-                </tr>
+        const lista = reportes || [];
+        const totalFiltrados = lista.length;
+        const totalPaginas = Math.max(1, Math.ceil(totalFiltrados / this._reportesPorPagina));
+
+        if (this._paginaAdmin > totalPaginas) this._paginaAdmin = totalPaginas;
+        if (this._paginaAdmin < 1) this._paginaAdmin = 1;
+
+        const inicio = (this._paginaAdmin - 1) * this._reportesPorPagina;
+        const fin = Math.min(inicio + this._reportesPorPagina, totalFiltrados);
+        const paginados = lista.slice(inicio, fin);
+
+        /* Paginación: texto descriptivo tipo "1–3 de 23 reportes" */
+        if (this.adminPaginacionInfo) {
+            this.adminPaginacionInfo.textContent = totalFiltrados === 0
+                ? '0 reportes'
+                : `${inicio + 1}–${fin} de ${totalFiltrados} reportes`;
+        }
+
+        if (this.btnAdminPaginaAnterior) {
+            const anteriorDeshabilitado = (this._paginaAdmin <= 1);
+            this.btnAdminPaginaAnterior.disabled = anteriorDeshabilitado;
+            if (anteriorDeshabilitado) {
+                this.btnAdminPaginaAnterior.classList.add('hidden');
+            } else {
+                this.btnAdminPaginaAnterior.classList.remove('hidden');
+            }
+        }
+
+        if (this.btnAdminPaginaSiguiente) {
+            const siguienteDeshabilitado = (this._paginaAdmin >= totalPaginas);
+            this.btnAdminPaginaSiguiente.disabled = siguienteDeshabilitado;
+            if (siguienteDeshabilitado) {
+                this.btnAdminPaginaSiguiente.classList.add('hidden');
+            } else {
+                this.btnAdminPaginaSiguiente.classList.remove('hidden');
+            }
+        }
+
+        if (paginados.length === 0) {
+            contenedor.innerHTML = `
+                <div class="flex flex-col items-center justify-center gap-2 py-14 text-gray-400">
+                    <svg class="w-8 h-8 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-xs font-bold text-gray-600">No hay reportes</span>
+                    <span class="text-[11px] text-gray-400">Prueba con otro término de búsqueda.</span>
+                </div>
             `;
             return;
         }
 
-        this.adminReportesTbody.innerHTML = '';
-
-        reportes.forEach((rep) => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-gray-50/80 transition-colors group';
-
+        contenedor.innerHTML = '';
+        paginados.forEach((rep) => {
             const esTrafico = (rep.categoria === 'Tráfico' || rep.tipo === 'trafico');
             const esActivo  = (rep.estado === 'activo' || rep.estado === 'Y');
+            const colorTipo = esTrafico ? 'text-[#c2410c]' : 'text-[#dc2626]';
+            const labelTipo = esTrafico ? 'Tráfico' : 'Incidencia';
+            const formattedId = String(rep.id_anonimo || 0).padStart(3, '0');
 
-            const lat = Number(rep.latitud).toFixed(4);
-            const lng = Number(rep.longitud).toFixed(4);
+            /* Ubicación o descripción secundaria */
+            const ubicacionTexto = rep.descripcion && rep.descripcion.trim().length > 0
+                ? rep.descripcion
+                : `Ubicación: ${Number(rep.latitud).toFixed(4)}, ${Number(rep.longitud).toFixed(4)}`;
 
-            tr.innerHTML = `
-                <td class="py-2.5 px-2.5 font-mono text-[11px] font-bold text-gray-400">
-                    #${rep.id_anonimo}
-                </td>
-                <td class="py-2.5 px-2.5">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${esTrafico ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}">
-                        ${esTrafico ? 'Tráfico' : 'Incidencia'}
+            const card = document.createElement('div');
+            card.className = 'admin-report-card';
+            card.innerHTML = `
+                <!-- Cabecera de la tarjeta: #ID · Tipo y Estado -->
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold ${colorTipo}">
+                        #${formattedId} · ${labelTipo}
                     </span>
-                </td>
-                <td class="py-2.5 px-2.5 max-w-xs">
-                    <div class="font-bold text-gray-900 text-xs truncate" title="${rep.titulo || 'Sin título'}">
-                        ${rep.titulo || 'Sin título'}
-                    </div>
-                    <div class="text-[11px] text-gray-500 line-clamp-1 mt-0.5" title="${rep.descripcion || ''}">
-                        ${rep.descripcion || 'Sin descripción'}
-                    </div>
-                </td>
-                <td class="py-2.5 px-2.5 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-mono text-[10px] text-gray-500">${lat}, ${lng}</span>
-                        <button type="button"
-                                class="btn-ver-admin p-1 text-[#003366] bg-blue-50 hover:bg-blue-100 rounded transition-colors"
-                                title="Centrar mapa en este reporte">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-                <td class="py-2.5 px-2.5 text-center">
                     <button type="button"
-                            class="btn-toggle-estado-admin px-2 py-0.5 rounded-full text-[10px] font-black uppercase transition-all ${esActivo ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
-                            title="Haz clic para alternar estado">
+                            class="card-btn-toggle-estado flex items-center gap-1.5 text-xs font-bold ${esActivo ? 'text-[#15803d]' : 'text-gray-500'} hover:opacity-80 transition-opacity"
+                            title="Toca para alternar estado (Activo / Resuelto)">
+                        <span class="w-2 h-2 rounded-full ${esActivo ? 'bg-[#16a34a]' : 'bg-gray-400'}"></span>
                         ${esActivo ? 'Activo' : 'Resuelto'}
                     </button>
-                </td>
-                <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
+                </div>
+
+                <!-- Título y descripción / ubicación -->
+                <div>
+                    <h3 class="font-extrabold text-gray-900 text-[15px] leading-snug">
+                        ${rep.titulo || 'Sin título'}
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1 line-clamp-2">
+                        ${ubicacionTexto}
+                    </p>
+                </div>
+
+                <!-- Botones de Acción: Ver mapa y Eliminar -->
+                <div class="flex items-center gap-2.5 pt-1">
                     <button type="button"
-                            class="btn-eliminar-admin inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black text-red-600 bg-red-50 hover:bg-red-600 hover:text-white transition-all shadow-sm focus:outline-none"
-                            title="Eliminar reporte de la base de datos">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                        </svg>
+                            class="card-btn-ver flex-1 py-2 rounded-xl border border-[#003366] text-[#003366] font-bold text-xs bg-white hover:bg-blue-50 text-center transition-all">
+                        Ver mapa
+                    </button>
+                    <button type="button"
+                            class="card-btn-eliminar flex-1 py-2 rounded-xl border border-red-500 text-red-500 font-bold text-xs bg-white hover:bg-red-50 text-center transition-all">
                         Eliminar
                     </button>
-                </td>
+                </div>
             `;
 
-            /* Listener: Centrar en mapa */
-            const btnVer = tr.querySelector('.btn-ver-admin');
-            if (btnVer) {
-                btnVer.addEventListener('click', () => {
-                    this._cerrarModalAdmin();
-                    this._centrarEnReporte(parseFloat(rep.latitud), parseFloat(rep.longitud));
-                });
-            }
+            /* Listener: Ver en mapa */
+            card.querySelector('.card-btn-ver').addEventListener('click', () => {
+                this._cerrarModalAdmin();
+                this._centrarEnReporte(parseFloat(rep.latitud), parseFloat(rep.longitud));
+            });
 
-            /* Listener: Cambiar estado Activo / Resuelto */
-            const btnToggle = tr.querySelector('.btn-toggle-estado-admin');
-            if (btnToggle) {
-                btnToggle.addEventListener('click', async () => {
-                    const estadoActual = (rep.estado === 'activo' || rep.estado === 'Y') ? 'activo' : 'resuelto';
-                    const nuevoEstado = (estadoActual === 'activo') ? 'resuelto' : 'activo';
+            /* Listener: Toggle estado Activo / Resuelto */
+            card.querySelector('.card-btn-toggle-estado').addEventListener('click', async (e) => {
+                const btn = e.currentTarget;
+                const estadoActual = (rep.estado === 'activo' || rep.estado === 'Y') ? 'activo' : 'resuelto';
+                const nuevoEstado = (estadoActual === 'activo') ? 'resuelto' : 'activo';
 
-                    btnToggle.disabled = true;
-                    btnToggle.style.opacity = '0.5';
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
 
-                    try {
-                        await this.actualizarEstadoReporte(rep.id_anonimo, nuevoEstado);
-                        rep.estado = nuevoEstado;
+                try {
+                    await this.actualizarEstadoReporte(rep.id_anonimo, nuevoEstado);
+                    rep.estado = nuevoEstado;
 
-                        if (this.mapController && this.mapController.marcadoresPorId) {
-                            const marker = this.mapController.marcadoresPorId.get(Number(rep.id_anonimo));
-                            if (marker) {
-                                marker.setOpacity(nuevoEstado === 'resuelto' ? 0.6 : 1.0);
-                            }
+                    if (this.mapController && this.mapController.marcadoresPorId) {
+                        const marker = this.mapController.marcadoresPorId.get(Number(rep.id_anonimo));
+                        if (marker && marker._actualizarIcono) {
+                            marker._actualizarIcono(nuevoEstado);
                         }
-
-                        this._renderizarTablaAdmin(this._listaReportesAdmin);
-                        this._actualizarConteosAdmin(this._listaReportesAdmin);
-                    } catch (err) {
-                        btnToggle.disabled = false;
-                        btnToggle.style.opacity = '1';
                     }
-                });
-            }
+
+                    this._actualizarConteosAdmin(this._listaReportesAdmin);
+                    this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
+                } catch (err) {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }
+            });
 
             /* Listener: Eliminar reporte con confirmación */
-            const btnEliminar = tr.querySelector('.btn-eliminar-admin');
-            if (btnEliminar) {
-                btnEliminar.addEventListener('click', async () => {
-                    const titulo = rep.titulo || 'Sin título';
-                    const confirmar = confirm(`¿Estás seguro de eliminar permanentemente el reporte #${rep.id_anonimo} ("${titulo}")?\n\nEsta acción borrará el registro de la base de datos.`);
-                    if (!confirmar) return;
+            card.querySelector('.card-btn-eliminar').addEventListener('click', async (e) => {
+                const btn = e.currentTarget;
+                const titulo = rep.titulo || 'Sin título';
+                const confirmar = confirm(`¿Estás seguro de eliminar permanentemente el reporte #${formattedId} ("${titulo}")?\n\nEsta acción borrará el registro de la base de datos.`);
+                if (!confirmar) return;
 
-                    btnEliminar.disabled = true;
-                    btnEliminar.innerHTML = `
-                        <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                        </svg>
-                        Borrando…
-                    `;
+                btn.disabled = true;
+                btn.textContent = 'Borrando…';
 
-                    try {
-                        const res = await fetch(`/api/reportes/${rep.id_anonimo}`, {
-                            method: 'DELETE',
-                            headers: {
-                                'x-admin-password': 'VIALIDADES'
-                            }
-                        });
+                try {
+                    const res = await fetch(`/api/reportes/${rep.id_anonimo}`, {
+                        method: 'DELETE',
+                        headers: { 'x-admin-password': 'VIALIDADES' }
+                    });
 
-                        const data = await res.json();
-                        if (!res.ok || !data.ok) {
-                            throw new Error(data.mensaje || `HTTP ${res.status}`);
-                        }
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) throw new Error(data.mensaje || `HTTP ${res.status}`);
 
-                        /* Remover de la lista local */
-                        this._listaReportesAdmin = this._listaReportesAdmin.filter(r => r.id_anonimo !== rep.id_anonimo);
+                    /* Remover de las listas locales */
+                    this._listaReportesAdmin = this._listaReportesAdmin.filter(r => r.id_anonimo !== rep.id_anonimo);
+                    this._reportesFiltradosAdmin = this._reportesFiltradosAdmin.filter(r => r.id_anonimo !== rep.id_anonimo);
 
-                        /* Remover el marcador del mapa Leaflet */
-                        if (this.mapController) {
-                            this.mapController.removerMarcador(rep.id_anonimo);
-                        }
-
-                        /* Re-renderizar tabla y contadores */
-                        this._renderizarTablaAdmin(this._listaReportesAdmin);
-                        this._actualizarConteosAdmin(this._listaReportesAdmin);
-
-                        this._mostrarFeedback(`Reporte #${rep.id_anonimo} eliminado con éxito`, 'exito');
-
-                    } catch (err) {
-                        console.error('[UIController] Error al eliminar:', err);
-                        this._mostrarFeedback(`Error al eliminar: ${err.message}`, 'error');
-                        btnEliminar.disabled = false;
-                        btnEliminar.innerHTML = `Eliminar`;
+                    /* Remover del mapa Leaflet */
+                    if (this.mapController) {
+                        this.mapController.removerMarcador(rep.id_anonimo);
                     }
-                });
-            }
 
-            this.adminReportesTbody.appendChild(tr);
+                    this._actualizarConteosAdmin(this._listaReportesAdmin);
+                    this._renderizarTarjetasAdmin(this._reportesFiltradosAdmin);
+                    this._mostrarFeedback(`Reporte #${formattedId} eliminado con éxito`, 'exito');
+
+                } catch (err) {
+                    console.error('[UIController] Error al eliminar:', err);
+                    this._mostrarFeedback(`Error al eliminar: ${err.message}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
+                }
+            });
+
+            contenedor.appendChild(card);
         });
     }
 
@@ -1301,6 +1436,7 @@ class UIController {
                     id_anonimo: datos.id,
                     categoria:  this._tipoActivo === 'trafico' ? 'Tráfico' : 'Incidencia Vial'
                 });
+                this._aplicarFiltroMarcadores(this._filtroActual);
             }
 
             this._mostrarFeedback('¡Reporte registrado en el punto del mapa!', 'exito');
@@ -1388,7 +1524,14 @@ class PlayaAlertaApp {
             return this.uiController.actualizarEstadoReporte(id, nuevoEstado);
         };
 
-        /* 4. Registra eventos de UI y clicks del mapa */
+        /* 4. Conecta el callback de reportes cargados para aplicar filtros activos */
+        this.mapController.onReportesCargados = () => {
+            if (this.uiController) {
+                this.uiController._aplicarFiltroMarcadores(this.uiController._filtroActual);
+            }
+        };
+
+        /* 5. Registra eventos de UI y clicks del mapa */
         this.uiController.inicializar();
 
         console.log('[PlayaAlertaApp] Aplicación lista.');
